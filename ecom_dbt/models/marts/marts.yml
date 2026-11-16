@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: "One row per customer (latest details), plus an UNKNOWN row for orders with a missing customer_id."
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+  - name: dim_products
+    description: "One row per product."
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+
+  - name: dim_date
+    description: "Calendar table, one row per day."
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+
+  - name: fct_orders
+    description: "One row per order with latest status and payment outcome."
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: product_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['placed', 'shipped', 'cancelled']
+      - name: payment_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['succeeded', 'failed', 'no_payment']
+
+  - name: agg_daily_revenue
+    description: "Daily order counts and revenue."
+    columns:
+      - name: order_date
+        data_tests: [unique, not_null]

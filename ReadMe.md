@@ -145,6 +145,9 @@ FROM ECOM.RAW.ORDERS_RAW LIMIT 10;
 
 ```bash
 docker compose down -v      # stop Kafka and delete its data
+
 ```
+## Phase 4
+![lineage](image.png)
 
 Remember Snowflake warehouses auto-suspend, but you can also run `ALTER WAREHOUSE ECOM_WH SUSPEND;` to be sure.
